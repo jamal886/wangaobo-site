@@ -36,7 +36,16 @@
     .face canvas{display:block;width:100%;height:100%}
     .media-source{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-10px;top:0}
     .face.back{transform:rotateX(180deg)}
-    .caption{position:absolute;left:-11px;top:291px;white-space:nowrap;color:#6E655E;font-size:9.3px;line-height:1;font-weight:400;letter-spacing:.01em}
+    #viewer{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:70px 24px 24px;border:0;background:#F5F0E8;color:#2E2925;overflow:hidden}
+    #viewer[open]{display:flex;align-items:center;justify-content:center}
+    #viewer::backdrop{background:#F5F0E8}
+    #viewer-close{position:absolute;z-index:2;right:max(24px,env(safe-area-inset-right));top:calc(20px + env(safe-area-inset-top));padding:10px 0;min-width:44px;min-height:44px;border:0;background:transparent;color:#665650;font:400 14px Inter,system-ui,sans-serif;cursor:pointer}
+    #viewer-close:focus-visible{outline:1px solid #665650;outline-offset:4px}
+    #viewer-content{width:100%;height:100%;display:flex;align-items:center;justify-content:center;pointer-events:none}
+    #viewer-content img,#viewer-content video{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;pointer-events:auto}
+    #viewer-content video{width:min(100%,1600px)}
+    #photo-list:focus-within{clip:auto;width:auto;height:auto;margin:0;left:20px;bottom:20px;padding:12px;list-style:none;z-index:8;background:#F5F0E8}
+    #photo-list button{border:0;background:transparent;color:#665650;padding:8px;font:inherit;cursor:pointer}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     @media(max-width:819px) and (orientation:portrait){
       .identity{left:max(20px,env(safe-area-inset-left));top:calc(22px + env(safe-area-inset-top))}
@@ -55,16 +64,17 @@
   </header>
   <main id="stage" aria-label="Selected work gallery" aria-describedby="gallery-help">
     <canvas id="gallery" aria-hidden="true"></canvas>
-    <p class="sr-only" id="gallery-help">Explore my degree and Kai reaction video by scrolling, dragging, or using the up and down arrow keys. Both repeat around an endless gallery. The video plays silently; reduced motion pauses it.</p>
+    <p class="sr-only" id="gallery-help">Explore my degree and Kai reaction video by scrolling, dragging, or using the up and down arrow keys. Both repeat around an endless gallery. Click any image or video to open it larger. The video has sound and playback controls in the viewer. Press Escape to close. Reduced motion pauses automatic playback.</p>
     <ol class="sr-only" id="photo-list"></ol>
   </main>
+  <dialog id="viewer" aria-label="Media viewer"><button type="button" id="viewer-close" aria-label="Close media viewer" autofocus>Close</button><div id="viewer-content"></div></dialog>
   <script>
   (() => {
     'use strict';
     // Add new portfolio photos here; the renderer reuses each source around the drum.
     const MEDIA = [
-      {type:'image',src:'https://wangaobo.com/ced.jpg',caption:'Virginia Tech — Degree',description:'My Virginia Tech diploma'},
-      {type:'video',src:'https://wangaobo.com/intro.mp4',caption:'Kai reaction',description:'My Kai reaction video'}
+      {type:'image',src:'https://wangaobo.com/ced.jpg',description:'My Virginia Tech diploma'},
+      {type:'video',src:'https://wangaobo.com/intro.mp4',description:'My Kai reaction video'}
     ];
     const ORDER=Array.from({length:12},(_,i)=>(i+1)%MEDIA.length);
     const REST=34.35, OMEGA=8.5, DEG=Math.PI/180;
@@ -75,8 +85,10 @@
     let angle=reduced?REST:REST-60, target=REST, velocity=0;
     let layout, renderer, frame=0, previousTime=0, dirty=true;
     let drag=null, firstFrame=true;
+    const viewer=document.querySelector('#viewer'),viewerContent=document.querySelector('#viewer-content');
+    let activeMedia=-1;
     const sources=[],sizes=MEDIA.map(()=>({width:282,height:282})),videoStates=[];
-    for(const item of MEDIA){const li=document.createElement('li');li.textContent=item.description;document.querySelector('#photo-list').append(li)}
+    MEDIA.forEach((item,index)=>{const li=document.createElement('li'),button=document.createElement('button');button.type='button';button.textContent='Open '+item.description;button.addEventListener('click',()=>openMedia(index));li.append(button);document.querySelector('#photo-list').append(li)});
 
     function measure(){
       const {width,height}=stage.getBoundingClientRect();
@@ -150,23 +162,7 @@
         return t;
       }
       const textures=MEDIA.map(()=>texture()),loaded=MEDIA.map(()=>false);
-      let captionTextures=[];
       const videoBuffers=new Map();
-      function captions(){
-        for(const c of captionTextures)gl.deleteTexture(c.texture);
-        captionTextures=MEDIA.map(item=>{
-          const text=document.createElement('canvas'),factor=4;
-          const probe=text.getContext('2d');probe.font='400 9.3px Inter, system-ui, sans-serif';
-          const tracking=.093,width=Math.ceil(probe.measureText(item.caption).width+(item.caption.length-1)*tracking+2),height=12;
-          text.width=width*factor;text.height=height*factor;
-          const ctx=text.getContext('2d');ctx.scale(factor,factor);ctx.font='400 9.3px Inter, system-ui, sans-serif';ctx.fillStyle='#6E655E';ctx.textBaseline='alphabetic';
-          let x=0;for(const char of item.caption){ctx.fillText(char,x,9.3*.865);x+=ctx.measureText(char).width+tracking}
-          return {texture:texture(text,true),width,height};
-        });
-        dirty=true;wake();
-      }
-      captions();
-      if(document.fonts)document.fonts.load('400 9.3px Inter').then(captions).catch(()=>{});
       function video(index,source){
         if(source.readyState<2)return;
         let buffer=videoBuffers.get(index);
@@ -195,13 +191,6 @@
             gl.uniform4f(uniforms.Rect,-size.width/2,-size.height/2,size.width,size.height);
             gl.uniform1f(uniforms.Angle,theta);gl.uniform1f(uniforms.Flip,front?0:1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
           }
-          gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(uniforms.Loaded,1);gl.uniform1f(uniforms.Flip,0);
-          for(let i=0;i<12;i++){
-            const theta=(value-i*30)*DEG;if(Math.cos(theta)*(1510+698)<=698)continue;
-            const index=ORDER[i],size=sizes[index],caption=captionTextures[index];
-            gl.bindTexture(gl.TEXTURE_2D,caption.texture);gl.uniform4f(uniforms.Rect,-size.width/2-11,size.height/2+9,caption.width,caption.height);gl.uniform1f(uniforms.Angle,theta);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-          }
-          gl.depthMask(true);gl.disable(gl.BLEND);
         }
       };
     }
@@ -218,8 +207,7 @@
           const face=document.createElement('div');face.className='face'+(back?' back':'');face.style.backgroundSize='100% 100%';
           let surface=null;
           if(MEDIA[index].type==='video'){surface=document.createElement('canvas');face.append(surface)}
-          const caption=document.createElement('span');caption.className='caption';caption.textContent=MEDIA[index].caption;if(!back)face.append(caption);
-          cover.append(face);faces.push({face,index,surface,caption});
+          cover.append(face);faces.push({face,index,surface});
         }
         drum.append(cover);
       }
@@ -227,7 +215,6 @@
         camera.style.left=layout.cx+'px';camera.style.top=layout.cy+'px';camera.style.perspective=(1510*layout.k)+'px';
         for(const entry of faces){
           const s=sizes[entry.index];Object.assign(entry.face.style,{left:(282-s.width)/2+'px',top:(282-s.height)/2+'px',width:s.width+'px',height:s.height+'px',right:'auto',bottom:'auto'});
-          entry.caption.style.top=(s.height+9)+'px';
           if(entry.surface){entry.surface.width=Math.ceil(s.width*layout.k*layout.dpr);entry.surface.height=Math.ceil(s.height*layout.k*layout.dpr)}
         }
       }
@@ -251,16 +238,52 @@
         // A single video decoder feeds every occurrence in both rendering modes.
         const video=document.createElement('video');video.className='media-source';video.crossOrigin='anonymous';video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.preload='auto';video.setAttribute('playsinline','');video.setAttribute('aria-hidden','true');video.tabIndex=-1;
         const state={video,index,time:-1};videoStates.push(state);sources[index]=video;document.body.append(video);
-        video.addEventListener('loadeddata',()=>{dimensions(index,video);renderer.media(index,video);dirty=true;wake();if(!reduced&&!document.hidden)video.play().catch(()=>{})});
+        video.addEventListener('loadeddata',()=>{dimensions(index,video);renderer.media(index,video);dirty=true;wake();if(!reduced&&!document.hidden&&!viewer.open)video.play().catch(()=>{})});
         video.addEventListener('play',wake);
         video.addEventListener('error',()=>console.warn('Could not load portfolio video.'));
         if(video.requestVideoFrameCallback){
-          const refresh=()=>{if(!document.hidden){renderer.video(index,video);dirty=true;wake()}video.requestVideoFrameCallback(refresh)};
+          const refresh=()=>{if(!document.hidden&&!viewer.open){renderer.video(index,video);dirty=true;wake()}video.requestVideoFrameCallback(refresh)};
           video.requestVideoFrameCallback(refresh);
         }
         video.src=item.src;
       }
     });
+
+    // Intersect the pointer ray with each actual 3D media plane, nearest first.
+    // This also makes the visible back slivers clickable, in both renderers.
+    function hitTest(clientX,clientY){
+      const bounds=stage.getBoundingClientRect(),dx=clientX-bounds.left-layout.cx,dy=clientY-bounds.top-layout.cy;
+      if(clientY<bounds.top||clientY>bounds.bottom)return -1;
+      const P=1510*layout.k,R=698*layout.k;
+      let nearest=Infinity,selected=-1;
+      for(let i=0;i<12;i++){
+        const theta=(angle%360-i*30)*DEG,c=Math.cos(theta),s=Math.sin(theta),denominator=c+s*dy/P;
+        if(Math.abs(denominator)<1e-8)continue;
+        const distance=(c*(P+R)-R)/denominator;if(distance<=0||distance>=nearest)continue;
+        const x=dx*distance/P,Y=dy*distance/P,Z=P-distance,y=c*Y+s*(Z+R),size=sizes[ORDER[i]];
+        if(Math.abs(x)<=size.width*layout.k/2&&Math.abs(y)<=size.height*layout.k/2){nearest=distance;selected=ORDER[i]}
+      }
+      return selected;
+    }
+    function openMedia(index){
+      if(viewer.open)return;
+      activeMedia=index;target=angle;velocity=0;drag=null;
+      viewerContent.replaceChildren();
+      for(const state of videoStates)state.video.pause();
+      const item=MEDIA[index];
+      if(item.type==='video'){
+        const video=sources[index];video.classList.remove('media-source');video.controls=true;video.tabIndex=0;video.removeAttribute('aria-hidden');video.setAttribute('aria-label',item.description);viewerContent.append(video);
+        viewer.showModal();video.currentTime=0;video.muted=false;video.play().catch(()=>{});
+      }else{
+        const image=document.createElement('img');image.src=item.src;image.alt=item.description;image.draggable=false;viewerContent.append(image);viewer.showModal();
+      }
+    }
+    viewer.addEventListener('close',()=>{
+      for(const state of videoStates){const video=state.video;video.muted=true;video.controls=false;video.tabIndex=-1;video.classList.add('media-source');video.setAttribute('aria-hidden','true');document.body.append(video);if(reduced)video.pause();else if(!document.hidden)video.play().catch(()=>{});if(video.readyState>=2)renderer.video(state.index,video)}
+      viewerContent.replaceChildren();activeMedia=-1;dirty=true;wake();
+    });
+    document.querySelector('#viewer-close').addEventListener('click',()=>viewer.close());
+    viewer.addEventListener('click',event=>{if(event.target===viewer||event.target===viewerContent)viewer.close()});
 
     function wake(){if(!frame)frame=requestAnimationFrame(tick)}
     function settled(){return Math.abs(target-angle)<.0005 && Math.abs(velocity)<.01}
@@ -280,7 +303,7 @@
       let videoActive=false;
       for(const state of videoStates){
         const v=state.video;
-        if(!v.requestVideoFrameCallback&&!v.paused&&!document.hidden){videoActive=true;if(v.readyState>=2&&v.currentTime!==state.time){renderer.video(state.index,v);state.time=v.currentTime;dirty=true}}
+        if(!v.requestVideoFrameCallback&&!v.paused&&!document.hidden&&!viewer.open){videoActive=true;if(v.readyState>=2&&v.currentTime!==state.time){renderer.video(state.index,v);state.time=v.currentTime;dirty=true}}
       }
       if(dirty){renderer.render(angle%360);dirty=false}
       if((!drag && !settled())||videoActive)wake();else previousTime=0;
@@ -288,19 +311,21 @@
     function setTarget(value){target=value;if(reduced){angle=target;velocity=0}dirty=true;wake()}
     const degreesPerPixel=()=>30/(329*layout.k);
     window.addEventListener('wheel',event=>{
-      if(event.ctrlKey)return;
+      if(event.ctrlKey||viewer.open)return;
       event.preventDefault();if(drag)return;
       const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?innerHeight:1);
       setTarget(target+delta*degreesPerPixel());
     },{passive:false});
     window.addEventListener('pointerdown',event=>{
-      if(!event.isPrimary||event.button!==0||event.target.closest('a')||drag)return;
+      if(viewer.open||!event.isPrimary||event.button!==0||event.target.closest('a,button')||drag)return;
       target=angle;velocity=0;
-      drag={id:event.pointerId,y:event.clientY,time:event.timeStamp,lastMove:-Infinity,velocity:0};
+      drag={id:event.pointerId,x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,moved:0,time:event.timeStamp,lastMove:-Infinity,velocity:0};
       try{stage.setPointerCapture(event.pointerId)}catch(_){}
     });
     window.addEventListener('pointermove',event=>{
-      if(!drag||event.pointerId!==drag.id)return;
+      if(!drag){if(!viewer.open&&event.pointerType==='mouse')stage.style.cursor=hitTest(event.clientX,event.clientY)>=0?'pointer':'';return}
+      if(event.pointerId!==drag.id)return;
+      drag.moved=Math.max(drag.moved,Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY));
       const dy=event.clientY-drag.y,elapsed=Math.max(.001,(event.timeStamp-drag.time)/1000),change=-dy*degreesPerPixel();
       angle+=change;target=angle;
       drag.velocity=.7*(change/elapsed)+.3*drag.velocity;drag.y=event.clientY;drag.time=event.timeStamp;
@@ -311,16 +336,18 @@
       if(!drag||event.pointerId!==drag.id)return;
       velocity=!cancelled&&!reduced&&event.timeStamp-drag.lastMove<90?drag.velocity:0;
       target=angle+velocity*2/OMEGA;
+      const tapped=!cancelled&&drag.moved<6;
       const id=drag.id;drag=null;
       try{if(stage.hasPointerCapture(id))stage.releasePointerCapture(id)}catch(_){}
       dirty=true;wake();
+      if(tapped){const index=hitTest(event.clientX,event.clientY);if(index>=0)openMedia(index)}
     }
     window.addEventListener('pointerup',event=>release(event));
     window.addEventListener('pointercancel',event=>release(event,true));
     stage.addEventListener('lostpointercapture',event=>release(event,true));
     window.addEventListener('blur',()=>{if(drag){drag=null;target=angle;velocity=0;dirty=true;wake()}});
     window.addEventListener('keydown',event=>{
-      if(event.altKey||event.ctrlKey||event.metaKey||event.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+      if(viewer.open||event.altKey||event.ctrlKey||event.metaKey||event.target.closest('input,textarea,select,button,[contenteditable="true"]'))return;
       const down=['ArrowDown','PageDown',' '].includes(event.key),up=['ArrowUp','PageUp'].includes(event.key);
       if(down||up){event.preventDefault();setTarget(target+(down?30:-30))}
     });
@@ -328,10 +355,10 @@
     window.addEventListener('resize',resize);
     if(window.visualViewport)visualViewport.addEventListener('resize',resize);
     if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
-    function motionChange(event){reduced=event.matches;if(reduced){angle=target;velocity=0}for(const state of videoStates){if(reduced)state.video.pause();else if(!document.hidden)state.video.play().catch(()=>{})}dirty=true;wake()}
+    function motionChange(event){reduced=event.matches;if(reduced){angle=target;velocity=0}for(const state of videoStates){if(!viewer.open){if(reduced)state.video.pause();else if(!document.hidden)state.video.play().catch(()=>{})}}dirty=true;wake()}
     if(motion.addEventListener)motion.addEventListener('change',motionChange);else motion.addListener(motionChange);
-    document.addEventListener('visibilitychange',()=>{previousTime=0;for(const state of videoStates){if(document.hidden||reduced)state.video.pause();else state.video.play().catch(()=>{})}if(!document.hidden){dirty=true;wake()}});
-    window.addEventListener('pointerup',()=>{if(!reduced)for(const state of videoStates)if(state.video.paused)state.video.play().catch(()=>{})});
+    document.addEventListener('visibilitychange',()=>{previousTime=0;for(const state of videoStates){if(document.hidden||(reduced&&!viewer.open)||(viewer.open&&activeMedia!==state.index))state.video.pause();else state.video.play().catch(()=>{})}if(!document.hidden){dirty=true;wake()}});
+    window.addEventListener('pointerup',()=>{if(!reduced&&!viewer.open)for(const state of videoStates)if(state.video.paused)state.video.play().catch(()=>{})});
     wake();
   })();
   </script>
