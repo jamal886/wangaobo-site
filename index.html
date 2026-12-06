@@ -1,119 +1,339 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Wang Aobo</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-<style>
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-}
-
-body{
-
-    background:#050505;
-
-    font-family:'Manrope',sans-serif;
-
-    display:flex;
-    justify-content:center;
-
-    padding:60px 20px;
-
-}
-
-.container{
-
-    width:100%;
-    max-width:950px;
-
-}
-
-video{
-
-    width:100%;
-
-    display:block;
-
-    border-radius:20px;
-
-    object-fit:cover;
-
-    box-shadow:
-    0 40px 120px rgba(0,0,0,.6);
-
-}
-
-.degree{
-
-    margin-top:60px;
-
-}
-
-.degree img{
-
-    width:100%;
-
-    display:block;
-
-    border-radius:0;
-
-    box-shadow:
-    0 35px 100px rgba(0,0,0,.45);
-
-}
-
-@media (max-width:768px){
-
-    body{
-        padding:30px 12px;
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F0E8">
+  <meta name="description" content="Wang Aobo — selected work, in an endless photographic gallery.">
+  <title>Wang Aobo — Selected Work</title>
+  <script>document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('ready')},1500);</script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <style>
+    @font-face{font-family:Montserrat;src:url('https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCtZ6Hw5aXo.woff2') format('woff2');font-style:normal;font-weight:500;font-display:swap}
+    @font-face{font-family:Inter;src:url('https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#F5F0E8;overscroll-behavior:none}
+    body{font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;touch-action:none;user-select:none;-webkit-user-select:none}
+    .identity{position:fixed;z-index:5;left:max(45px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top))}
+    h1{margin:0;padding-top:1px;color:#2E2925;font-family:Montserrat,system-ui,sans-serif;font-size:15.5px;font-weight:500;letter-spacing:.42em;line-height:1;white-space:nowrap}
+    .links{display:flex;gap:28px;margin-top:17px;align-items:center}
+    .links a{position:relative;color:#665650;font-size:15.2px;font-weight:400;line-height:1;letter-spacing:-.005em;text-decoration:none;transition:color .3s ease}
+    .links a::before{content:"";position:absolute;inset:-13px -7px}
+    .links a:hover{color:#2E2925}
+    .links a:focus-visible{outline:1px solid #665650;outline-offset:6px}
+    .js h1,.js .links a{opacity:0;transform:translateY(10px)}
+    .js.ready h1,.js.ready .links a{opacity:1;transform:translateY(0);transition:opacity 1s cubic-bezier(.22,.61,.36,1),transform 1s cubic-bezier(.22,.61,.36,1),color .3s ease}
+    .js.ready .links a:nth-child(1){transition-delay:.08s,.08s,0s}
+    .js.ready .links a:nth-child(2){transition-delay:.16s,.16s,0s}
+    .js.ready .links a:nth-child(3){transition-delay:.24s,.24s,0s}
+    #stage{position:fixed;z-index:1;inset:0;overflow:hidden;touch-action:none}
+    #gallery{display:block;width:100%;height:100%}
+    .camera{position:absolute;width:0;height:0;perspective-origin:0 0}
+    .drum,.cover,.face{position:absolute;transform-style:preserve-3d}
+    .drum{width:0;height:0}
+    .cover{width:282px;height:282px;left:-141px;top:-141px}
+    .face{inset:0;background-color:#B9AEA2;background-repeat:no-repeat;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+    .face canvas{display:block;width:100%;height:100%}
+    .media-source{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-10px;top:0}
+    .face.back{transform:rotateX(180deg)}
+    .caption{position:absolute;left:-11px;top:291px;white-space:nowrap;color:#6E655E;font-size:9.3px;line-height:1;font-weight:400;letter-spacing:.01em}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:819px) and (orientation:portrait){
+      .identity{left:max(20px,env(safe-area-inset-left));top:calc(22px + env(safe-area-inset-top))}
+      h1{font-size:14px;letter-spacing:.38em}
+      .links{gap:22px;margin-top:16px}
+      .links a{font-size:14px}
+      #stage{top:calc(92px + env(safe-area-inset-top));bottom:env(safe-area-inset-bottom)}
     }
-
-    .degree{
-        margin-top:35px;
-    }
-
-    video{
-        border-radius:14px;
-    }
-
-}
-
-</style>
-
+    @media(prefers-reduced-motion:reduce){.js h1,.js .links a,.js.ready h1,.js.ready .links a{opacity:1;transform:none;transition:none}}
+  </style>
 </head>
-
 <body>
+  <header class="identity">
+    <h1>WANG AOBO</h1>
+    <div class="links"><a href="https://www.instagram.com/wabvv/" target="_blank" rel="noopener noreferrer" aria-label="Instagram — @wabvv">Instagram</a></div>
+  </header>
+  <main id="stage" aria-label="Selected work gallery" aria-describedby="gallery-help">
+    <canvas id="gallery" aria-hidden="true"></canvas>
+    <p class="sr-only" id="gallery-help">Explore my degree and Kai reaction video by scrolling, dragging, or using the up and down arrow keys. Both repeat around an endless gallery. The video plays silently; reduced motion pauses it.</p>
+    <ol class="sr-only" id="photo-list"></ol>
+  </main>
+  <script>
+  (() => {
+    'use strict';
+    // Add new portfolio photos here; the renderer reuses each source around the drum.
+    const MEDIA = [
+      {type:'image',src:'https://wangaobo.com/ced.jpg',caption:'Virginia Tech — Degree',description:'My Virginia Tech diploma'},
+      {type:'video',src:'https://wangaobo.com/intro.mp4',caption:'Kai reaction',description:'My Kai reaction video'}
+    ];
+    const ORDER=Array.from({length:12},(_,i)=>(i+1)%MEDIA.length);
+    const REST=34.35, OMEGA=8.5, DEG=Math.PI/180;
+    const stage=document.querySelector('#stage'), canvas=document.querySelector('#gallery');
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    const query=new URLSearchParams(location.search);
+    let reduced=motion.matches;
+    let angle=reduced?REST:REST-60, target=REST, velocity=0;
+    let layout, renderer, frame=0, previousTime=0, dirty=true;
+    let drag=null, firstFrame=true;
+    const sources=[],sizes=MEDIA.map(()=>({width:282,height:282})),videoStates=[];
+    for(const item of MEDIA){const li=document.createElement('li');li.textContent=item.description;document.querySelector('#photo-list').append(li)}
 
-<div class="container">
+    function measure(){
+      const {width,height}=stage.getBoundingClientRect();
+      const portrait=innerWidth<820 && innerHeight>innerWidth;
+      return {width,height,k:Math.max(.01,Math.min(height/900,width*(portrait?.64:.30)/282)),cx:width*(portrait?.5:.7076),cy:height*.5,dpr:Math.min(devicePixelRatio||1,2)};
+    }
+    layout=measure();
+    function dimensions(index,source){
+      const w=source.videoWidth||source.naturalWidth,h=source.videoHeight||source.naturalHeight;
+      if(!w||!h)return;
+      const fit=282/Math.max(w,h);sizes[index]={width:w*fit,height:h*fit};
+    }
 
-<video
-src="intro.mp4"
-autoplay
-muted
-loop
-playsinline
-controls>
-</video>
+    function webglRenderer(){
+      const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,depth:true,premultipliedAlpha:true,powerPreference:'low-power'});
+      if(!gl)throw new Error('WebGL2 unavailable');
+      const vertex=`#version 300 es
+        precision highp float;
+        in vec2 aPosition;
+        uniform vec2 uViewport, uCenter;
+        uniform vec4 uRect, uCrop;
+        uniform float uScale, uAngle, uFlip;
+        out vec2 vUV;
+        void main(){
+          vec2 local=(uRect.xy+aPosition*uRect.zw)*uScale;
+          float R=698.0*uScale, P=1510.0*uScale;
+          float c=cos(uAngle), s=sin(uAngle);
+          float Y=local.y*c-R*s;
+          float Z=local.y*s+R*c-R;
+          float distance=P-Z;
+          float near=1.0, far=P+2.0*R+500.0*uScale;
+          gl_Position=vec4((uCenter.x*2.0/uViewport.x-1.0)*distance+local.x*2.0*P/uViewport.x,
+            (1.0-uCenter.y*2.0/uViewport.y)*distance-Y*2.0*P/uViewport.y,
+            (far+near)/(far-near)*distance-2.0*far*near/(far-near),distance);
+          vUV=uCrop.xy+vec2(aPosition.x,mix(aPosition.y,1.0-aPosition.y,uFlip))*uCrop.zw;
+        }`;
+      const fragment=`#version 300 es
+        precision highp float;
+        uniform sampler2D uTexture;
+        uniform float uLoaded;
+        in vec2 vUV;
+        out vec4 color;
+        void main(){color=mix(vec4(0.725,0.682,0.635,1.0),texture(uTexture,vUV),uLoaded);}`;
+      function shader(type,source){
+        const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);
+        if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));
+        return s;
+      }
+      const program=gl.createProgram(), vs=shader(gl.VERTEX_SHADER,vertex), fs=shader(gl.FRAGMENT_SHADER,fragment);
+      gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
+      if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));
+      gl.deleteShader(vs);gl.deleteShader(fs);gl.useProgram(program);
+      const uniforms={};
+      for(const name of ['Viewport','Center','Rect','Crop','Scale','Angle','Flip','Texture','Loaded'])uniforms[name]=gl.getUniformLocation(program,'u'+name);
+      const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+      const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);
+      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+      const position=gl.getAttribLocation(program,'aPosition');gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
+      gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);
+      gl.clearColor(245/255,240/255,232/255,1);
+      const anisotropy=gl.getExtension('EXT_texture_filter_anisotropic')||gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+      function texture(source,premultiplied=false){
+        const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,premultiplied);
+        if(source)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
+        else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([185,174,162,255]));
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        if(anisotropy)gl.texParameterf(gl.TEXTURE_2D,anisotropy.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+        return t;
+      }
+      const textures=MEDIA.map(()=>texture()),loaded=MEDIA.map(()=>false);
+      let captionTextures=[];
+      const videoBuffers=new Map();
+      function captions(){
+        for(const c of captionTextures)gl.deleteTexture(c.texture);
+        captionTextures=MEDIA.map(item=>{
+          const text=document.createElement('canvas'),factor=4;
+          const probe=text.getContext('2d');probe.font='400 9.3px Inter, system-ui, sans-serif';
+          const tracking=.093,width=Math.ceil(probe.measureText(item.caption).width+(item.caption.length-1)*tracking+2),height=12;
+          text.width=width*factor;text.height=height*factor;
+          const ctx=text.getContext('2d');ctx.scale(factor,factor);ctx.font='400 9.3px Inter, system-ui, sans-serif';ctx.fillStyle='#6E655E';ctx.textBaseline='alphabetic';
+          let x=0;for(const char of item.caption){ctx.fillText(char,x,9.3*.865);x+=ctx.measureText(char).width+tracking}
+          return {texture:texture(text,true),width,height};
+        });
+        dirty=true;wake();
+      }
+      captions();
+      if(document.fonts)document.fonts.load('400 9.3px Inter').then(captions).catch(()=>{});
+      function video(index,source){
+        if(source.readyState<2)return;
+        let buffer=videoBuffers.get(index);
+        if(!buffer){buffer=document.createElement('canvas');const fit=Math.min(1,1024/source.videoWidth);buffer.width=Math.round(source.videoWidth*fit);buffer.height=Math.round(source.videoHeight*fit);videoBuffers.set(index,buffer)}
+        buffer.getContext('2d',{alpha:false}).drawImage(source,0,0,buffer.width,buffer.height);
+        gl.bindTexture(gl.TEXTURE_2D,textures[index]);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+        if(!loaded[index]){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,buffer);loaded[index]=true}
+        else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,buffer);
+        gl.generateMipmap(gl.TEXTURE_2D);
+      }
+      return {
+        type:'webgl2',
+        resize(){canvas.width=Math.round(layout.width*layout.dpr);canvas.height=Math.round(layout.height*layout.dpr);gl.viewport(0,0,canvas.width,canvas.height)},
+        media(index,source){
+          if(MEDIA[index].type==='video')video(index,source);
+          else{gl.deleteTexture(textures[index]);textures[index]=texture(source);loaded[index]=true}
+        },
+        video,
+        render(value){
+          gl.useProgram(program);gl.bindVertexArray(vao);gl.depthMask(true);gl.disable(gl.BLEND);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+          gl.uniform2f(uniforms.Viewport,layout.width,layout.height);gl.uniform2f(uniforms.Center,layout.cx,layout.cy);gl.uniform1f(uniforms.Scale,layout.k);gl.uniform1i(uniforms.Texture,0);
+          gl.activeTexture(gl.TEXTURE0);gl.uniform4f(uniforms.Crop,0,0,1,1);
+          for(let i=0;i<12;i++){
+            const index=ORDER[i],size=sizes[index],theta=(value-i*30)*DEG,front=Math.cos(theta)*(1510+698)>698;
+            gl.bindTexture(gl.TEXTURE_2D,textures[index]);gl.uniform1f(uniforms.Loaded,loaded[index]?1:0);
+            gl.uniform4f(uniforms.Rect,-size.width/2,-size.height/2,size.width,size.height);
+            gl.uniform1f(uniforms.Angle,theta);gl.uniform1f(uniforms.Flip,front?0:1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+          }
+          gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(uniforms.Loaded,1);gl.uniform1f(uniforms.Flip,0);
+          for(let i=0;i<12;i++){
+            const theta=(value-i*30)*DEG;if(Math.cos(theta)*(1510+698)<=698)continue;
+            const index=ORDER[i],size=sizes[index],caption=captionTextures[index];
+            gl.bindTexture(gl.TEXTURE_2D,caption.texture);gl.uniform4f(uniforms.Rect,-size.width/2-11,size.height/2+9,caption.width,caption.height);gl.uniform1f(uniforms.Angle,theta);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+          }
+          gl.depthMask(true);gl.disable(gl.BLEND);
+        }
+      };
+    }
 
-<div class="degree">
+    function cssRenderer(){
+      canvas.hidden=true;canvas.style.display='none';
+      const camera=document.createElement('div');camera.className='camera';camera.setAttribute('aria-hidden','true');
+      const drum=document.createElement('div');drum.className='drum';camera.append(drum);stage.append(camera);
+      const faces=[];
+      for(let i=0;i<12;i++){
+        const cover=document.createElement('div');cover.className='cover';cover.style.transform='rotateX('+(-30*i)+'deg) translateZ(698px)';
+        const index=ORDER[i];
+        for(let back=0;back<2;back++){
+          const face=document.createElement('div');face.className='face'+(back?' back':'');face.style.backgroundSize='100% 100%';
+          let surface=null;
+          if(MEDIA[index].type==='video'){surface=document.createElement('canvas');face.append(surface)}
+          const caption=document.createElement('span');caption.className='caption';caption.textContent=MEDIA[index].caption;if(!back)face.append(caption);
+          cover.append(face);faces.push({face,index,surface,caption});
+        }
+        drum.append(cover);
+      }
+      function resize(){
+        camera.style.left=layout.cx+'px';camera.style.top=layout.cy+'px';camera.style.perspective=(1510*layout.k)+'px';
+        for(const entry of faces){
+          const s=sizes[entry.index];Object.assign(entry.face.style,{left:(282-s.width)/2+'px',top:(282-s.height)/2+'px',width:s.width+'px',height:s.height+'px',right:'auto',bottom:'auto'});
+          entry.caption.style.top=(s.height+9)+'px';
+          if(entry.surface){entry.surface.width=Math.ceil(s.width*layout.k*layout.dpr);entry.surface.height=Math.ceil(s.height*layout.k*layout.dpr)}
+        }
+      }
+      function video(index,source){if(source.readyState<2)return;for(const entry of faces){if(entry.index===index&&entry.surface)entry.surface.getContext('2d',{alpha:false}).drawImage(source,0,0,entry.surface.width,entry.surface.height)}}
+      return {
+        type:'css',resize,video,
+        media(index,source){resize();for(const entry of faces)if(entry.index===index&&!entry.surface)entry.face.style.backgroundImage='url("'+MEDIA[index].src+'")';sources.forEach((s,j)=>{if(s&&MEDIA[j].type==='video')video(j,s)})},
+        render(value){drum.style.transform='translateZ('+(-698*layout.k)+'px) scale3d('+layout.k+','+layout.k+','+layout.k+') rotateX('+value+'deg)'}
+      };
+    }
+    function fallback(){renderer=cssRenderer();renderer.resize();sources.forEach((source,index)=>{if(source)renderer.media(index,source)});dirty=true;wake()}
+    try{renderer=query.has('css')?cssRenderer():webglRenderer()}catch(error){console.info('Using CSS 3D gallery:',error.message);renderer=cssRenderer()}
+    renderer.resize();
+    canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();if(renderer.type!=='css')fallback()});
+    MEDIA.forEach((item,index)=>{
+      if(item.type==='image'){
+        const image=new Image();image.crossOrigin='anonymous';image.decoding='async';
+        image.onload=()=>{sources[index]=image;dimensions(index,image);renderer.media(index,image);dirty=true;wake()};
+        image.onerror=()=>console.warn('Could not load portfolio image.');image.src=item.src;
+      }else{
+        // A single video decoder feeds every occurrence in both rendering modes.
+        const video=document.createElement('video');video.className='media-source';video.crossOrigin='anonymous';video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.preload='auto';video.setAttribute('playsinline','');video.setAttribute('aria-hidden','true');video.tabIndex=-1;
+        const state={video,index,time:-1};videoStates.push(state);sources[index]=video;document.body.append(video);
+        video.addEventListener('loadeddata',()=>{dimensions(index,video);renderer.media(index,video);dirty=true;wake();if(!reduced&&!document.hidden)video.play().catch(()=>{})});
+        video.addEventListener('play',wake);
+        video.addEventListener('error',()=>console.warn('Could not load portfolio video.'));
+        if(video.requestVideoFrameCallback){
+          const refresh=()=>{if(!document.hidden){renderer.video(index,video);dirty=true;wake()}video.requestVideoFrameCallback(refresh)};
+          video.requestVideoFrameCallback(refresh);
+        }
+        video.src=item.src;
+      }
+    });
 
-<img src="ced.jpg" alt="Virginia Tech Diploma">
-
-</div>
-
-</div>
-
+    function wake(){if(!frame)frame=requestAnimationFrame(tick)}
+    function settled(){return Math.abs(target-angle)<.0005 && Math.abs(velocity)<.01}
+    function tick(time){
+      frame=0;
+      if(firstFrame){document.documentElement.classList.add('ready');firstFrame=false}
+      const dt=previousTime?Math.min((time-previousTime)/1000,.064):1/60;
+      previousTime=time;
+      if(!drag && !settled()){
+        if(reduced){angle=target;velocity=0}else{
+          const steps=Math.max(1,Math.ceil(dt/.004)),h=dt/steps;
+          for(let j=0;j<steps;j++){velocity+=(OMEGA*OMEGA*(target-angle)-2*OMEGA*velocity)*h;angle+=velocity*h}
+          if(settled()){angle=target;velocity=0}
+        }
+        dirty=true;
+      }
+      let videoActive=false;
+      for(const state of videoStates){
+        const v=state.video;
+        if(!v.requestVideoFrameCallback&&!v.paused&&!document.hidden){videoActive=true;if(v.readyState>=2&&v.currentTime!==state.time){renderer.video(state.index,v);state.time=v.currentTime;dirty=true}}
+      }
+      if(dirty){renderer.render(angle%360);dirty=false}
+      if((!drag && !settled())||videoActive)wake();else previousTime=0;
+    }
+    function setTarget(value){target=value;if(reduced){angle=target;velocity=0}dirty=true;wake()}
+    const degreesPerPixel=()=>30/(329*layout.k);
+    window.addEventListener('wheel',event=>{
+      if(event.ctrlKey)return;
+      event.preventDefault();if(drag)return;
+      const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?innerHeight:1);
+      setTarget(target+delta*degreesPerPixel());
+    },{passive:false});
+    window.addEventListener('pointerdown',event=>{
+      if(!event.isPrimary||event.button!==0||event.target.closest('a')||drag)return;
+      target=angle;velocity=0;
+      drag={id:event.pointerId,y:event.clientY,time:event.timeStamp,lastMove:-Infinity,velocity:0};
+      try{stage.setPointerCapture(event.pointerId)}catch(_){}
+    });
+    window.addEventListener('pointermove',event=>{
+      if(!drag||event.pointerId!==drag.id)return;
+      const dy=event.clientY-drag.y,elapsed=Math.max(.001,(event.timeStamp-drag.time)/1000),change=-dy*degreesPerPixel();
+      angle+=change;target=angle;
+      drag.velocity=.7*(change/elapsed)+.3*drag.velocity;drag.y=event.clientY;drag.time=event.timeStamp;
+      if(dy!==0)drag.lastMove=event.timeStamp;
+      dirty=true;wake();
+    });
+    function release(event,cancelled=false){
+      if(!drag||event.pointerId!==drag.id)return;
+      velocity=!cancelled&&!reduced&&event.timeStamp-drag.lastMove<90?drag.velocity:0;
+      target=angle+velocity*2/OMEGA;
+      const id=drag.id;drag=null;
+      try{if(stage.hasPointerCapture(id))stage.releasePointerCapture(id)}catch(_){}
+      dirty=true;wake();
+    }
+    window.addEventListener('pointerup',event=>release(event));
+    window.addEventListener('pointercancel',event=>release(event,true));
+    stage.addEventListener('lostpointercapture',event=>release(event,true));
+    window.addEventListener('blur',()=>{if(drag){drag=null;target=angle;velocity=0;dirty=true;wake()}});
+    window.addEventListener('keydown',event=>{
+      if(event.altKey||event.ctrlKey||event.metaKey||event.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+      const down=['ArrowDown','PageDown',' '].includes(event.key),up=['ArrowUp','PageUp'].includes(event.key);
+      if(down||up){event.preventDefault();setTarget(target+(down?30:-30))}
+    });
+    function resize(){layout=measure();renderer.resize();for(const state of videoStates)if(state.video.readyState>=2)renderer.video(state.index,state.video);dirty=true;wake()}
+    window.addEventListener('resize',resize);
+    if(window.visualViewport)visualViewport.addEventListener('resize',resize);
+    if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
+    function motionChange(event){reduced=event.matches;if(reduced){angle=target;velocity=0}for(const state of videoStates){if(reduced)state.video.pause();else if(!document.hidden)state.video.play().catch(()=>{})}dirty=true;wake()}
+    if(motion.addEventListener)motion.addEventListener('change',motionChange);else motion.addListener(motionChange);
+    document.addEventListener('visibilitychange',()=>{previousTime=0;for(const state of videoStates){if(document.hidden||reduced)state.video.pause();else state.video.play().catch(()=>{})}if(!document.hidden){dirty=true;wake()}});
+    window.addEventListener('pointerup',()=>{if(!reduced)for(const state of videoStates)if(state.video.paused)state.video.play().catch(()=>{})});
+    wake();
+  })();
+  </script>
 </body>
 </html>
